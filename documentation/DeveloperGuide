@@ -31,6 +31,10 @@ Developers should check that:
 - keys.py is included in .gitignore so API keys/tokens are not uploaded to GitHub.
 - The required Python packages are installed.
 __________________________
+**Implementation Notes**
+All of the features implemented in the light spec and revised light spec were able to be implemented. See UX Flow for more information.
+
+______________________________
 
 **Code Walkthrough**
 ![Movie_Recommender](images/over_view.png)
@@ -78,6 +82,7 @@ main.py includes two functions for retrieving additional movie information:
 In app.py, the IMDB URL is used to make the movie poster clickable. When an IMDB link is available, clicking the poster opens the corresponding IMDB page. If no link is available, the poster is displayed without a clickable link.
 
 ![Movie_Recommender](images/UX_flow.png)
+UX Flow
 _____
 **Known Issues**
 *Minor Issues*
