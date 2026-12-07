@@ -1,12 +1,4 @@
-﻿#Notes on what has been completed for VS1 B: 
-#I fixed the API key issue! Thanks, Dr. Harding for your advisement to use the API read access token instead of the API key, that worked perfectly. 
-#I made the user facing statements (i.e., "enter your genres of interest") a bit easier to read by adding additional spacing. 
-#I added your suggestions to sort results in descending order - I agree that would be helpful for users.
-
-#Goals for VS 2
-#Add Streamlit GUI and pull images alongside search results to display to users. 
-
-#assigning dict for genre names -> to TMBD number labels from the TMBD movie info page. 
+﻿#assigning dict for genre names -> using TMDB number labels from the TMBD movie info page. 
 genres = {
     "Action": 28,
     "Adventure": 12,
@@ -23,23 +15,21 @@ genres = {
     "Thriller": 53
 }
 
-#Below I am defining get_user_preferences to ask for genre, rating, and year
+#Below I am defining get_user_preferences to ask for genre, rating, and year from the user and storing them in a dict
 #Building preferences (base) - block
-#user_name = input("Enter your name: ")
-def get_user_preferences(name):
-    print (f"Hello {name}, welcome to Movie Recommender")
+def get_user_preferences():
 
-    #Getting genre selection from the user, eventually I'd like this to be a dropdown menu on streamlit.
+    #Getting genre selection from the user
     genre_choice = input("Enter your genre(s) of interest: ")
 
-    #Getting year selection from the user - again, I'd like this to be in streamlit.
+    #Getting year selection from the user
     year_choice_start = int(input("Enter the start year: "))
     year_choice_end = int(input("Enter the end year: "))
 
     #Asking user for rating
     rating_choice = float(input("Enter the average rating of the film (from 1-10): "))
 
-    #preferences are stored and eventually given to the API(?)
+    #preferences are stored and eventually given to the API
     preferences = {
         "genre_choice": genre_choice ,
         "year_choice_start": year_choice_start ,
@@ -48,19 +38,17 @@ def get_user_preferences(name):
     }
     return preferences
 
-
-#preferences = get_user_preferences(user_name)
-
-#Searching the api based on user preferences - below I used part of the code example generated from feedback from my light spec? Hopefully it works. 
+#Searching the api based on user preferences
 from keys import tmdb_api
 
+#converts genre names to TMDB genre IDs
 def get_genre_ids(genre_text):
     # Convert typed genre name(s), e.g. "Comedy, Drama", to TMDB genre ids; unknown names are skipped
     names = [g.strip().title() for g in genre_text.split(",")]
     return [genres[name] for name in names if name in genres]
 
+#sends the actual request to the API using user preserences - returns movies that match criteria.
 def search_tmdb(preferences):
-    import os
     import requests
 
 
@@ -79,10 +67,9 @@ def search_tmdb(preferences):
     response = requests.get(url, params=parameters, headers=headers)
     response.raise_for_status()
     return response.json()
-    
-#movies = search_tmdb(preferences)["results"]
 
 #Third block below, using the pulled information from user preferences and the API search to filter out unrelated movies.
+#Filters API resultsby genre, release year, and average rating
 def filter_movies(movies, preferences):
     yes_movies = list(movies)
 
@@ -108,21 +95,19 @@ def filter_movies(movies, preferences):
         print("No movie could be found with your selected genre")
     return yes_movies
 
-#Sorting displayed movies by TMBD voter average, highest first
+#Gets the average rating from TMBD for sorting
 def get_rating(movie):
     return movie["vote_average"]
-
+#Sorting displayed movies by TMBD voter average, highest first
 def sort_movies(yes_movies):
     return sorted(yes_movies, key=get_rating, reverse=True)
 
-#Now displaying results
+#Now displaying results to user
 def display_movies(sorted_movies):
     for movie in sorted_movies:
         print(f'{movie["title"]} - rating {movie["vote_average"]} - released {movie.get("release_date", "unknown")}')
 
-#display_movies(sort_movies(filter_movies(movies, preferences)))
-
-#getting movie informtion to show to viewers - thank you for sharing this code!
+#pulling and displaying additioanl movie information (Description) to show to viewers
 import requests
 def get_movie_details(movie_id):
     url = f"https://api.themoviedb.org/3/movie/{movie_id}"
@@ -139,3 +124,13 @@ def get_movie_details(movie_id):
     response.raise_for_status()
     return response.json()
 
+#pulling the movies ID through TMDB and adding clickable links to the IMDB movie posters that are displayed.
+def get_imdb_url(movie_id):
+        url = f"https://api.themoviedb.org/3/movie/{movie_id}"
+        headers = {"Authorization": f"Bearer {tmdb_api}", "accept": "application/json"}
+        data = requests.get(url, headers=headers).json()
+        imdb_id = data.get("imdb_id")  # can be None or "" for some movies
+        if imdb_id is not None:
+            return f"https://www.imdb.com/title/{imdb_id}/" 
+        else:
+            return None
