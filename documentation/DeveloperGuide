@@ -1,0 +1,100 @@
+# Developer Guide
+**Overview**
+- The The Movie Recommender Application helps users decide what movie to watch. Users can search based on genre, release year, rating, and popularity instead of looking through thousands of movies. It  focuses on finding top-rated moviess and presenting them to users.
+
+**Movie Recommender contains two files, main.py and app.py. main.py contains the main functionality of the search system including collecting preferences, connecting to the TMDB API, sorting and filtering movie data, and retrieving the relevant movie information.** 
+
+**The app.py file is mostly used for the streamlit interface.** 
+_____
+
+**App Structure**
+- The user selects movie preferences in the Streamlit interface.
+![Movie_Recommender](images/movie_rec.png)
+- The application sends a request to TMDB.
+- The returned movies are filtered according to the user's preferences.
+- The matching movies are sorted by rating.
+- Up to five recommendations are displayed to the user.
+![Movie_Recommender](images/results.png)
+- Additional movie information and IMDB links (linked to poster .pngs) are retrieved when available.
+![Movie_Recommender](images/IMDB_preview.png)
+
+__________
+**Developer Setup and Configuration**
+
+The project requires Python, Streamlit, Requests, and a valid TMDB API bearer token.
+
+The main configuration requirement is the keys.py file, which stores the API token used by main.py.
+
+Developers should check that:
+- keys.py exists in the project directory.
+- The token is valid and is imported correctly by main.py.
+- keys.py is included in .gitignore so API keys/tokens are not uploaded to GitHub.
+- The required Python packages are installed.
+__________________________
+
+**Code Walkthrough**
+![Movie_Recommender](images/over_view.png)
+- The user interacts with the application through the Streamlit interface in app.py. The interface uses Streamlit widgets to collect the user's preferences:
+
+*User selects movie preferences*
+- st.selectbox() allows the user to choose a movie genre.
+- st.slider() allows the user to select a minimum movie rating.
+- st.number_input() allows the user to enter a starting and ending release year.
+- When the user clicks the Find Movies button, st.button() starts the recommendation process. The selected values are collected into a preferences dictionary, which is passed to the get_user_preferences() in main.py.
+
+*Retrieving movies from TMDB*
+- The search_tmdb(preferences) function in main.py handles communication with the TMDB API.
+- search_tmdb uses the user's preferences to construct a request to TMDB. The request includes the selected genre, minimum rating, and release date range.
+- The API returns movie information, which is used by the application to generate recommendations.
+
+*Converting genre names*
+- The get_genre_ids(genre_text) function in main.py converts the selected genre name into the numerical genre ID required by TMDB.
+- The project stores genre names and their corresponding TMDB IDs in a dictionary. The function looks up the selected genre and returns its matching ID, search_tmdb(preferences). This allows the application to work with familiar genre names in the user interface while sending the format expected by the API.
+
+*Filtering movie results*
+- After movies are retrieved, filter_movies(movies, preferences) in main.py checks which movies match the users' preferences.
+
+The program filters the results based on:
+- Minimum average rating.
+- Release year range.
+- Selected genre.
+
+Only movies that meet the filtering requirements are passed along to the sorting function.
+
+*Sorting recommendations*
+- The sort_movies(yes_movies) function in main.py sorts the filtered movies by their average rating, with the highest-rated movies appearing first.
+- It uses get_rating(movie) to retrieve each movie's average rating.
+- This ensures that the highest-rated matching movies are considered first when displaying recommendations.
+
+*Displaying recommendations*
+- After main.py returns the sorted movie list, app.py handles displaying the results through Streamlit.
+- The application uses st.columns(5) to create five columns for displaying the top 5 movie recommendations.- The code loops through the sorted movies and skips movies with 50 or fewer user ratings. It displays up to five movies, including their titles, ratings, release dates, posters, and other available information.
+
+*Retrieving additional movie information and IMDB links (linked in poster images)*
+main.py includes two functions for retrieving additional movie information:
+- get_movie_details(movie_id) sends a request to TMDB's movie details endpoint and returns the movie information as a JSON dictionary. This information can be used to display additional details, such as the movie description, to users. The function also includes a 10-second timeout and checks for unsuccessful HTTP responses.
+- get_imdb_url(movie_id) retrieves the movie's IMDB ID from TMDB and uses it to construct a URL to the corresponding IMDB page. If an IMDB ID is unavailable, the function returns None.
+
+In app.py, the IMDB URL is used to make the movie poster clickable. When an IMDB link is available, clicking the poster opens the corresponding IMDB page. If no link is available, the poster is displayed without a clickable link.
+
+![Movie_Recommender](images/UX_flow.png)
+_____
+**Known Issues**
+*Minor Issues*
+- Minimum vote requirement: Movies with 50 or fewer user ratings are excluded from the displayed recommendations. This may exclude some newer or less popular movies that otherwise match the user's preferences.
+- Single-genre selection: The current Streamlit interface only allows users to select one genre at a time, even though the backend genre conversion function supports multiple comma-separated genres.
+- IMDB ID checking: The get_imdb_url() function in main.py checks whether a movie has an IMDB ID before creating a link. The condition (in the future) may instead use if imdb_id: (Vs of if imdb_id is not None:). This ensures that an empty IMDB ID is also treated as missing, preventing the application from creating an invalid IMDB link. 
+
+*Major Issues*
+- Invalid year ranges may produce unexpected results if not validated (this could be fixed in future iterations). Future versions could include input validation to prevent users from entering an invalid year range.
+______________
+***Future Work***
+Future would on Movie Recommender could implement:
+- A feature to save multiple search results for multiple genres.
+- Features to mark movies as "seen" and remove them from future searches. 
+- An interactive list feature where users search and add movie recommendations from friends/family. 
+
+
+
+
+
